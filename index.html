@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en" class="lenis">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Prediction Ninja | Institutional Infrastructure</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/TextPlugin.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.33/dist/lenis.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;700;800;900&family=Fraunces:ital,soft,wght@1,200;1,400;1,600&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono&display=swap" rel="stylesheet">
+
+    <style>
+        :root { 
+            --ninja-blue: #0061ff; 
+            --ninja-red: #ff2a00;
+            --bg-stable: #0a1628; 
+            --ink: #f1f5f9;
+        }
+
+        html.lenis { height: auto; }
+        .lenis.lenis-smooth { scroll-behavior: auto !important; }
+        body { background-color: var(--bg-stable) !important; color: var(--ink); font-family: 'Inter', sans-serif; overflow-x: hidden; width: 100%; }
+        
+        h1, h2, h3, .h-font { font-family: 'Unbounded', sans-serif !important; text-transform: uppercase; letter-spacing: -0.05em; position: relative; z-index: 1; }
+        .serif-italic { font-family: 'Fraunces', serif; font-style: italic; font-weight: 200; }
+        .mono { font-family: 'JetBrains Mono', monospace; font-size: 0.65rem; letter-spacing: 0.4em; }
+
+        /* Startup Pulse Loader */
+        #loader {
+            position: fixed; inset: 0; background: #000;
+            z-index: 10000; display: flex; align-items: center; justify-content: center;
+        }
+        .pulse-ring { position: absolute; border: 1px solid var(--ninja-blue); border-radius: 50%; opacity: 0; }
+
+        /* Blueprint Grid */
+        .grid-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: linear-gradient(rgba(0, 97, 255, 0.08) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(0, 97, 255, 0.08) 1px, transparent 1px);
+            background-size: 60px 60px; z-index: -2; pointer-events: none;
+        }
+
+        /* Persistent Background Decoration */
+        #persistent-pulse {
+            position: fixed; top: 45%; left: 50%; transform: translate(-50%, -50%);
+            width: 100%; height: 100vh; display: flex; align-items: center; justify-content: center;
+            z-index: -1; pointer-events: none; opacity: 0.05;
+        }
+
+        /* Hero UI Overlap & Shadow */
+        .shimmer {
+            background: linear-gradient(90deg, #0061ff, #70a6ff, #ffffff, #b0d0ff, #0061ff);
+            background-size: 200% auto; -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent; animation: shine 4s linear infinite;
+        }
+        @keyframes shine { to { background-position: 200% center; } }
+        .hero-overlap-shadow { text-shadow: 0 15px 40px rgba(0,0,0,1), 0 0 20px rgba(0,97,255,0.2); }
+
+        .btn-elite {
+            position: relative; background: var(--ninja-blue); color: white;
+            padding: 14px 44px; border-radius: 4px; font-weight: 800;
+            text-transform: uppercase; letter-spacing: 2px; font-size: 0.75rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .btn-elite:hover { background: white; color: var(--ninja-blue); box-shadow: 0 0 50px var(--ninja-blue); transform: translateY(-2px); }
+
+        .roadmap-laser {
+            position: absolute; left: 24px; top: 0; width: 3px; height: 0%;
+            background: var(--ninja-red); box-shadow: 0 0 25px var(--ninja-red); z-index: 5;
+        }
+
+        .utility-card {
+            background: rgba(255, 255, 255, 0.01); border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: 0.6s cubic-bezier(0.19, 1, 0.22, 1);
+        }
+        .utility-card:hover { border-color: var(--ninja-blue); background: rgba(0, 97, 255, 0.04); transform: translateY(-10px); }
+
+        .nav-capsule { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; width: 100%; }
+        .nav-link { font-family: 'Unbounded' !important; font-weight: 800 !important; font-size: 0.7rem !important; letter-spacing: 0.35em !important; opacity: 0.4; transition: 0.3s; text-transform: uppercase !important; }
+        .nav-link:hover { opacity: 1; color: var(--ninja-blue); }
+
+        .kumo-wrap { position: relative; display: inline-block; padding: 15px 50px; }
+        .kumo-svg { 
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+            width: 150%; height: 180%; opacity: 0.1; fill: var(--ninja-blue); z-index: -1; pointer-events: none;
+            animation: cloudDrift 20s ease-in-out infinite alternate;
+        }
+        @keyframes cloudDrift { from { transform: translate(-55%, -52%) rotate(-1deg); } to { transform: translate(-45%, -48%) rotate(1deg); } }
+    </style>
+</head>
+<body class="overflow-hidden">
+
+    <!-- Persistent Pulse Background -->
+    <div id="persistent-pulse">
+        <div class="pulse-ring w-32 h-32 border-blue-400"></div>
+        <div class="pulse-ring w-64 h-64 border-blue-600"></div>
+        <div class="pulse-ring w-[35rem] h-[35rem] border-blue-800"></div>
+    </div>
+
+    <!-- Startup Loader -->
+    <div id="loader">
+        <div class="flex flex-col items-center justify-center h-full">
+            <img src="logo.png" id="load-logo" class="h-32 opacity-0" onerror="this.style.display='none'">
+        </div>
+    </div>
+
+    <div class="grid-bg"></div>
+
+    <!-- Sovereign Navigation -->
+    <nav id="main-nav" class="fixed top-0 w-full z-[1000] px-6 lg:px-12 py-10 bg-black/30 backdrop-blur-3xl border-b border-white/5 opacity-0">
+        <div class="nav-capsule">
+            <div class="flex gap-10 items-center justify-center">
+                <a href="manifesto.html" class="nav-link">MANIFESTO</a>
+                <a href="utility.html" class="nav-link">UTILITY</a>
+                <a href="invest.html" class="nav-link !text-blue-500 !opacity-100">INVEST</a>
+            </div>
+            <div class="flex justify-center">
+                <img src="logo.png" alt="Logo" class="h-28 lg:h-32 transition-all duration-700 hover:scale-105">
+            </div>
+            <div class="flex gap-10 justify-center items-center order-3">
+                <a href="careers.html" class="nav-link hidden sm:block">CAREERS</a>
+                <button onclick="window.location.href='#waitlist'" class="btn-elite !py-3 !px-8 !text-[8px] tracking-[0.3em]">Join Waitlist</button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="w-full">
+        <!-- Hero Section -->
+        <header class="h-screen flex flex-col justify-center items-center text-center px-10 relative pt-20 lg:pt-32">
+            <div class="max-w-7xl w-full">
+                <h1 id="hero-title" class="text-[10vw] lg:text-[7.5rem] leading-[0.8] font-black opacity-0 uppercase">
+                    Non-Custodial Infrastructure
+                </h1>
+                <div class="relative z-20 -mt-4 lg:-mt-12">
+                    <h1 id="hero-smarter" class="text-[12vw] lg:text-[10rem] leading-[1] shimmer font-light opacity-0 hero-overlap-shadow lowercase">smarter.</h1>
+                </div>
+                
+                <p id="hero-sub" class="text-[10px] lg:text-lg font-medium tracking-[0.05em] text-white opacity-0 max-w-4xl mx-auto mt-12 leading-relaxed">
+                    Prediction Ninja enables verified strategy developers to monetize forecasting accuracy while giving investors access to diversified event-driven strategies — <span class="text-blue-500">without ever surrendering custody of their capital.</span>
+                </p>
+
+                <div id="hero-cta" class="mt-16 flex flex-col sm:flex-row gap-6 justify-center opacity-0">
+                    <button onclick="window.location.href='invest.html'" class="btn-elite !bg-white !text-black shadow-2xl">Request Investor Access</button>
+                    <button onclick="window.location.href='#waitlist'" class="btn-elite !bg-transparent border-white/20">Join Waitlist</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Section: What PN Does -->
+        <section class="max-w-7xl mx-auto px-6 lg:px-12 py-32 border-y border-white/5">
+            <div class="text-center mb-24">
+                <div class="kumo-wrap">
+                    <svg class="kumo-svg" viewBox="0 0 100 60"><path d="M10,40 Q25,20 40,40 T70,40 T90,40" fill="none" stroke="currentColor" stroke-width="0.5"/></svg>
+                    <h2 class="h-font text-3xl lg:text-6xl">Platform Protocol</h2>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+                <div class="utility-card p-12 rounded-lg">
+                    <span class="text-blue-500 mono mb-8 block uppercase tracking-widest font-black">Trade Leaders</span>
+                    <ul class="text-left space-y-4 text-sm opacity-60 italic serif-italic">
+                        <li>✦ Monetize forecasting accuracy without forming a fund</li>
+                        <li>✦ Global distribution + automated execution</li>
+                        <li>✦ Verified, tamper-resistant performance records</li>
+                        <li>✦ Reduced operational and compliance burden</li>
+                    </ul>
+                </div>
+                <div class="utility-card p-12 rounded-lg border-blue-600/30">
+                    <span class="text-blue-500 mono mb-8 block uppercase tracking-widest font-black">Investors</span>
+                    <ul class="text-left space-y-4 text-sm opacity-60 italic serif-italic">
+                        <li>✦ Diversified event-alpha with zero custody risk</li>
+                        <li>✦ Transparent real-time performance data</li>
+                        <li>✦ Flat SaaS pricing models (No 2/20)</li>
+                        <li>✦ Instant liquidity with no redemption lockups</li>
+                    </ul>
+                </div>
+                <div class="utility-card p-12 rounded-lg">
+                    <span class="text-red-600 mono mb-8 block uppercase tracking-widest font-black">Market</span>
+                    <ul class="text-left space-y-4 text-sm opacity-60 italic serif-italic">
+                        <li>✦ Standardized marketplace for verified strategies</li>
+                        <li>✦ Neutral auditing of performance and execution</li>
+                        <li>✦ Infrastructure for retail + institutional integration</li>
+                        <li>✦ Macro data collection for forecasting economy</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: How it Works -->
+        <section class="max-w-6xl mx-auto px-6 py-48 text-center">
+            <h2 class="h-font text-3xl lg:text-7xl mb-24">The Execution Cycle</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-20">
+                <div class="reveal-p">
+                    <div class="h-font text-6xl text-blue-600 mb-6">01</div>
+                    <h4 class="h-font text-xl mb-4">Publish</h4>
+                    <p class="opacity-40 text-sm italic">Developers submit strategies via verified model accounts. PN audits immutable execution logs.</p>
+                </div>
+                <div class="reveal-p">
+                    <div class="h-font text-6xl text-blue-600 mb-6">02</div>
+                    <h4 class="h-font text-xl mb-4">Subscribe</h4>
+                    <p class="opacity-40 text-sm italic">Investors choose strategies. PN replicates trades automatically in user-controlled accounts.</p>
+                </div>
+                <div class="reveal-p">
+                    <div class="h-font text-6xl text-red-600 mb-6">03</div>
+                    <h4 class="h-font text-xl mb-4">Sovereignty</h4>
+                    <p class="opacity-40 text-sm italic">PN never holds funds. No pooled capital. No discretionary control. Zero counterparty risk.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Business Model -->
+        <section class="max-w-7xl mx-auto px-10 lg:px-12 py-32 bg-white/5 rounded-2xl border border-white/10">
+            <div class="grid lg:grid-cols-2 gap-24">
+                <div>
+                    <span class="mono text-blue-500 mb-4 block uppercase tracking-widest">Revenue Model</span>
+                    <h2 class="h-font text-4xl lg:text-6xl mb-12 leading-none">Institutional <br>Efficiency</h2>
+                    <p class="opacity-50 text-xl italic serif-italic">Generating recurring, predictable revenue while scaling efficiently with platform activity.</p>
+                </div>
+                <div class="space-y-12">
+                    <div class="border-b border-white/10 pb-6">
+                        <h4 class="h-font text-blue-500 text-sm mb-4">Supply Side</h4>
+                        <div class="flex justify-between mono text-xs uppercase opacity-70">
+                            <span>Listing Fee</span> <span>$150 / Semi-Annual</span>
+                        </div>
+                        <div class="flex justify-between mono text-xs uppercase opacity-70 mt-2">
+                            <span>Revenue Share</span> <span>50% Strategy Retained</span>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="h-font text-blue-500 text-sm mb-4">Demand Side</h4>
+                        <div class="flex justify-between mono text-xs uppercase opacity-70">
+                            <span>Solo Subscription</span> <span>$49 / Month</span>
+                        </div>
+                        <div class="flex justify-between mono text-xs uppercase opacity-70 mt-2">
+                            <span>Portfolio Plus</span> <span>$299 / Month</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section: Roadmap (12 Months) -->
+        <section id="roadmap" class="py-48 max-w-5xl mx-auto px-10 relative">
+            <div class="text-center mb-32">
+                <div class="kumo-wrap">
+                    <svg class="kumo-svg" viewBox="0 0 100 60"><path d="M10,40 Q25,20 40,40 T70,40 T90,40" fill="none" stroke="currentColor" stroke-width="0.5"/></svg>
+                    <h2 class="h-font text-4xl lg:text-9xl tracking-[0.2em] text-red-600">The Roadmap</h2>
+                </div>
+            </div>
+            <div class="relative pl-12 lg:pl-32 mt-20">
+                <div class="absolute left-0 top-0 bottom-0 w-px bg-white/5 ml-6"></div>
+                <div id="laser" class="roadmap-laser lg:left-[23px]"></div>
+                <div class="space-y-64 text-left">
+                    <div class="t-item relative group">
+                        <div class="absolute -left-[75px] top-2 w-6 h-6 bg-red-600 rounded-full shadow-lg"></div>
+                        <span class="mono text-blue-500 text-xs">PHASE 01: FOUNDATION (MONTH 1-2)</span>
+                        <h4 class="h-font text-4xl mt-4 italic">Architectural Core</h4>
+                        <p class="opacity-40 text-lg italic mt-4 max-w-xl">Finalizing brand architecture and securing required regulatory registrations. Development of the beta execution bridge.</p>
+                    </div>
+                    <div class="t-item relative group">
+                        <div class="absolute -left-[75px] top-2 w-6 h-6 bg-blue-600 rounded-full"></div>
+                        <span class="mono text-blue-500 text-xs">PHASE 02: SUPPLY (MONTH 2-4)</span>
+                        <h4 class="h-font text-4xl mt-4 italic">Talent Acquisition</h4>
+                        <p class="opacity-40 text-lg italic mt-4 max-w-xl">Launching Alpha Oracle Championship. Targeting the first 500 qualified strategy developers.</p>
+                    </div>
+                    <div class="t-item relative group">
+                        <div class="absolute -left-[75px] top-2 w-6 h-6 bg-red-600 rounded-full shadow-lg"></div>
+                        <span class="mono text-red-600 text-xs">PHASE 03: PUBLIC (MONTH 5-7)</span>
+                        <h4 class="h-font text-4xl mt-4 italic">Terminal Deployment</h4>
+                        <p class="opacity-40 text-lg italic mt-4 max-w-xl">Opening platform to global investors. Deployment of auto-execution subscriptions and risk controls.</p>
+                    </div>
+                    <div class="t-item relative group">
+                        <div class="absolute -left-[75px] top-2 w-6 h-6 bg-white rounded-full"></div>
+                        <span class="mono text-white text-xs">PHASE 04: SCALE (MONTH 10-12)</span>
+                        <h4 class="h-font text-4xl mt-4 italic">Institutional Bridge</h4>
+                        <p class="opacity-40 text-lg italic mt-4 max-w-xl">Developing white-label and API offerings for RIAs and Family Office pilot integrations.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Contact Section -->
+        <section id="waitlist" class="max-w-4xl mx-auto px-6 lg:px-12 py-48 text-center border-t border-white/5">
+            <span class="mono text-red-600 tracking-[0.5em] mb-4 block animate-pulse">ESTABLISH_CONNECTION</span>
+            <h2 class="h-font text-4xl lg:text-[10rem] mt-10 leading-tight text-white uppercase">Ready?</h2>
+            <form action="https://formspree.io/f/your@email.com" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-10 mt-20">
+                <input type="text" name="name" placeholder="NAME" class="bg-transparent border-b border-white/10 p-5 outline-none focus:border-blue-600 text-white font-bold transition mono text-xs" required>
+                <input type="email" name="email" placeholder="EMAIL" class="bg-transparent border-b border-white/10 p-5 outline-none focus:border-blue-600 text-white font-bold transition mono text-xs" required>
+                <textarea name="message" placeholder="MESSAGE / INTENT" class="md:col-span-2 bg-transparent border-b border-white/10 p-5 h-40 outline-none focus:border-blue-600 text-white font-bold transition mono text-xs" required></textarea>
+                <div class="md:col-span-2 pt-10">
+                    <button type="submit" class="btn-elite px-16 lg:px-24 py-4 lg:py-5 text-sm !bg-transparent border-white/40 hover:!bg-white hover:!text-black transition-all uppercase">Initialize Connection</button>
+                </div>
+            </form>
+        </section>
+    </main>
+
+    <!-- Institutional Footer -->
+    <footer class="bg-black py-20 px-10 text-[8px] lg:text-[10px] mono uppercase tracking-[0.5em] text-white/30 border-t border-white/5 leading-relaxed">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <div class="space-y-4">
+                <p>ELIGIBILITY: RESTRICTED TO U.S. RESIDENTS (18+). SSN REQUIRED FOR OFFERINGS.</p>
+                <p>DISCLAIMER: PREDICTION NINJA PROVIDES NO INVESTMENT ADVICE. PAST PERFORMANCE IS NO GUARANTEE OF FUTURE RESULTS.</p>
+                <p>LIMITATION OF LIABILITY: NO LIABILITY FOR DIRECT, INDIRECT, OR INCIDENTAL DAMAGES ARISING FROM SITE USE.</p>
+            </div>
+            <div class="flex flex-col lg:items-end justify-between">
+                <div class="flex gap-10 font-bold mb-8 lg:mb-0">
+                    <a href="manifesto.html">MANIFESTO</a> <a href="invest.html">INVEST</a> <a href="careers.html">CAREERS</a>
+                </div>
+                <p>© 2026 THE INFRASTRUCTURE OF TRUTH LTD. // GLOBAL EQUITY REGISTRY</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const lenis = new Lenis();
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time)=>{ lenis.raf(time * 1000); });
+        gsap.registerPlugin(ScrollTrigger, TextPlugin);
+
+        // Persistent Pulse Animation Logic
+        const rings = gsap.utils.toArray(".pulse-ring");
+        rings.forEach((ring, i) => {
+            gsap.to(ring, {
+                opacity: 1, scale: 2.5, duration: 2.5, delay: i * 0.4,
+                repeat: -1, yoyo: true, ease: "sine.inOut"
+            });
+        });
+
+        // Startup Sequence
+        window.addEventListener('load', () => {
+            const tl = gsap.timeline({ onComplete: () => { document.body.classList.remove('overflow-hidden'); } });
+            tl.to("#load-logo", { opacity: 1, duration: 1 })
+              .to("#loader", { opacity: 0, duration: 1.5, ease: "power4.inOut" }) 
+              .set("#loader", { display: "none" })
+              .to("#main-nav", { opacity: 1, y: 0, duration: 1 }, "-=0.4")
+              .to("#hero-sub", { opacity: 1, duration: 1.5 })
+              .to("#hero-title, #hero-smarter", { y: 0, opacity: 1, duration: 1.5, ease: "power4.out", stagger: 0.2 }, "-=1.2")
+              .to("#hero-cta", { opacity: 1, y: 0, duration: 1.5 }, "-=1");
+        });
+
+        function initPageScrollAnimations() {
+            gsap.to("#laser", {
+                scrollTrigger: { trigger: "#roadmap", start: "top center", end: "bottom center", scrub: 1.5 },
+                height: "100%", ease: "none"
+            });
+            gsap.utils.toArray(".reveal-p, .t-item, .utility-card").forEach(p => {
+                gsap.from(p, { scrollTrigger: { trigger: p, start: "top 95%" }, y: 40, opacity: 0, duration: 1.2, ease: "power3.out" });
+            });
+        }
+        initPageScrollAnimations();
+    </script>
+</body>
+</html>
